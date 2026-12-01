@@ -1135,6 +1135,7 @@ img[src*="/char-"]:not(.wrap__left-heading > img),
     padding: 2.25rem 1.5rem 1.5rem;
     background: var(--surface);
     border: 2px solid rgba(135, 90, 35, 0.14);
+    border-radius: var(--radius-card);
     box-shadow: 0 5px 0 var(--brown-200), var(--shadow-sm);
 }
 
@@ -5396,6 +5397,317 @@ h1.jumbo__text .hero-role {
 html.lightbox-open {
     overflow: hidden;
     scrollbar-gutter: stable;
+}
+
+/* #endregion */
+
+/* #region About: work experience timeline (horizontal scroll) */
+
+.xp {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.xp__track {
+    --gap: clamp(1rem, 2.5vw, 1.75rem);
+    display: flex;
+    gap: var(--gap);
+    width: 100%;
+    padding: 0.5rem 0.25rem 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.25rem;
+    scrollbar-width: none;
+    cursor: grab;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 48px)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 48px)), transparent 100%);
+}
+
+.xp__track::-webkit-scrollbar {
+    display: none;
+}
+
+.xp__track.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.xp__track:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 4px;
+    border-radius: var(--radius-card);
+}
+
+.xp__item {
+    position: relative;
+    display: flex;
+    flex: 0 0 clamp(290px, 42%, 500px);
+    flex-direction: column;
+    gap: 1rem;
+    scroll-snap-align: start;
+}
+
+/* the time line runs through every node and across the gap to the next one */
+.xp__node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2rem;
+    padding-left: 1.6rem;
+}
+
+.xp__node::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: calc(var(--gap) * -1);
+    border-top: 3px dotted rgba(135, 90, 35, 0.3);
+    transform: translateY(-50%);
+}
+
+.xp__item:last-child .xp__node::before {
+    right: 0;
+    -webkit-mask-image: linear-gradient(to right, #000 40%, transparent);
+    mask-image: linear-gradient(to right, #000 40%, transparent);
+}
+
+.xp__dot {
+    position: relative;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    background: var(--brown-200);
+    box-shadow: 0 3px 0 rgba(135, 90, 35, 0.25);
+    transition: transform 0.4s var(--ease-spring);
+}
+
+.xp__item:hover .xp__dot {
+    transform: scale(1.25);
+}
+
+.xp__item.is-now .xp__dot {
+    background: var(--green);
+}
+
+.xp__item.is-now .xp__dot::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--green);
+    animation: xp-pulse 1.8s ease-out infinite;
+}
+
+@keyframes xp-pulse {
+    from {
+        opacity: 0.8;
+        transform: scale(0.6);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}
+
+.xp__duration {
+    position: relative;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    background: var(--beige-200);
+    color: var(--brown-600);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.xp__duration:empty {
+    display: none;
+}
+
+.xp__item.is-now .xp__duration {
+    background: var(--green);
+    color: var(--light);
+}
+
+.xp__item>.single__experience {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.xp__item.is-now>.single__experience {
+    border-color: rgba(90, 161, 91, 0.45);
+}
+
+.xp__company {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.4rem;
+}
+
+.xp__company>div {
+    min-width: 0;
+}
+
+.xp__logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 4px 0 var(--brown-200);
+    transition: transform 0.4s var(--ease-spring);
+}
+
+.xp__item:hover .xp__logo {
+    transform: rotate(-6deg) scale(1.06);
+}
+
+.xp__logo img {
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+}
+
+.xp__logo--pt img {
+    width: 80%;
+}
+
+.xp__logo--zebrah img {
+    width: 86%;
+    height: 86%;
+}
+
+.xp__logo--softweb span {
+    color: #2196DD;
+    font-family: "Poppins", sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+/* education: an icon tile in the same brown-and-cream style as the section icons */
+.xp__logo--icon {
+    border-color: transparent;
+    background: var(--brown-600);
+    color: var(--beige-200);
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+/* abroad: the flag fills the tile */
+.xp__logo--flag img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* education and abroad stacked, each with its own timeline */
+.xp-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 6vw, 4rem);
+    width: 100%;
+}
+
+.xp-block {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 3vw, 2rem);
+    width: 100%;
+    min-width: 0;
+}
+
+.xp__item p {
+    line-height: 1.6;
+}
+
+.xp__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.xp__progress {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    margin-right: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--beige-200);
+}
+
+.xp__progress span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--thumb, 40%);
+    border-radius: inherit;
+    background: var(--green);
+    transform: translateX(var(--pos, 0%));
+    transition: transform 0.15s linear;
+}
+
+.xp__btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--brown-600);
+    font-size: 1.05rem;
+    box-shadow: 0 4px 0 var(--brown-200);
+    transition: background-color 0.25s, color 0.25s, transform 0.2s, opacity 0.25s;
+}
+
+.xp__btn:hover:not(:disabled) {
+    background: var(--green);
+    color: var(--light);
+}
+
+.xp__btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--brown-200);
+}
+
+.xp__btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+@media screen and (max-width: 768px) {
+    .xp__item {
+        flex-basis: 86%;
+    }
+
+    .xp__track {
+        --fade-r: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xp__item.is-now .xp__dot::after {
+        animation: none;
+    }
 }
 
 /* #endregion */

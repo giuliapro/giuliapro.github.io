@@ -297,6 +297,73 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
+    // about timelines (work, education, abroad): durations, arrows, progress, drag
+    document.querySelectorAll('.xp').forEach(xp => {
+        const track = xp.querySelector('.xp__track');
+        const bar = xp.querySelector('.xp__progress span');
+        const [prevBtn, nextBtn] = xp.querySelectorAll('.xp__btn');
+
+        // months counted inclusively, like on a CV: Jun 2025 - Dec 2026 = 1 yr 7 mos
+        const monthsBetween = (start, end) => {
+            const [sy, sm] = start.split('-').map(Number);
+            const now = new Date();
+            const [ey, em] = end ? end.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1];
+            return (ey - sy) * 12 + (em - sm) + 1;
+        };
+        const formatDuration = months => {
+            const y = Math.floor(months / 12), m = months % 12;
+            const parts = [];
+            if (y) parts.push(y + (y === 1 ? ' yr' : ' yrs'));
+            if (m) parts.push(m + (m === 1 ? ' mo' : ' mos'));
+            return parts.join(' ');
+        };
+        track.querySelectorAll('.xp__item[data-start]').forEach(item => {
+            item.querySelector('.xp__duration').textContent =
+                formatDuration(monthsBetween(item.dataset.start, item.dataset.end));
+        });
+
+        const update = () => {
+            const max = track.scrollWidth - track.clientWidth;
+            const ratio = max > 0 ? track.scrollLeft / max : 0;
+            const thumb = max > 0 ? track.clientWidth / track.scrollWidth : 1;
+            bar.style.setProperty('--thumb', (thumb * 100) + '%');
+            bar.style.setProperty('--pos', (ratio * (1 / thumb - 1) * 100) + '%');
+            prevBtn.disabled = track.scrollLeft <= 2;
+            nextBtn.disabled = track.scrollLeft >= max - 2;
+            track.style.setProperty('--fade-l', track.scrollLeft > 2 ? '48px' : '0px');
+            track.style.setProperty('--fade-r', track.scrollLeft >= max - 2 ? '0px' : '');
+        };
+        track.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+
+        xp.querySelectorAll('.xp__btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const step = track.querySelector('.xp__item').offsetWidth;
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                track.scrollBy({ left: Number(btn.dataset.dir) * step, behavior: reduce ? 'auto' : 'smooth' });
+            });
+        });
+
+        // drag with the mouse (touch already scrolls natively)
+        let startX = 0, startLeft = 0, dragging = false;
+        track.addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'mouse') return;
+            dragging = true;
+            startX = e.clientX;
+            startLeft = track.scrollLeft;
+            track.classList.add('is-dragging');
+        });
+        window.addEventListener('pointermove', e => {
+            if (dragging) track.scrollLeft = startLeft - (e.clientX - startX);
+        });
+        window.addEventListener('pointerup', () => {
+            if (!dragging) return;
+            dragging = false;
+            track.classList.remove('is-dragging');
+        });
+    });
+
     // filter projects
 
     const buttonsFilter = document.querySelectorAll('button.project__field');
