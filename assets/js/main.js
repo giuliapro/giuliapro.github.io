@@ -513,6 +513,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let loaderOpenTimer;
     let navigating = false;
     let arrivingFromLoader = false;
+    const navigationEntry = performance.getEntriesByType('navigation')[0];
+    const isPageReload = navigationEntry && navigationEntry.type === 'reload';
 
     try {
         arrivingFromLoader = sessionStorage.getItem('loader-transitioning') === 'true';
@@ -546,9 +548,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }, remainingCloseTime);
     };
 
+    // A refresh never runs the loader animation.
     // A navigated page inherits the already-closed loader and only performs the reveal.
     // A direct visit performs the complete close-and-reveal sequence.
-    if (arrivingFromLoader) {
+    if (isPageReload) {
+        loader.classList.add('hidden');
+    } else if (arrivingFromLoader) {
         loader.classList.add('no-transition', 'closing');
         void loader.offsetWidth;
         loader.classList.remove('no-transition');
@@ -557,10 +562,12 @@ document.addEventListener('DOMContentLoaded', function () {
         closeLoader();
     }
 
-    if (document.readyState === 'complete') {
-        openLoader();
-    } else {
-        window.addEventListener('load', openLoader, { once: true });
+    if (!isPageReload) {
+        if (document.readyState === 'complete') {
+            openLoader();
+        } else {
+            window.addEventListener('load', openLoader, { once: true });
+        }
     }
 
     // Link click → chiude la pagina nel loader
@@ -598,7 +605,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Fallback contro errori
     setTimeout(() => {
-        if (!navigating) openLoader();
+        if (!navigating && !isPageReload) openLoader();
     }, 3000);
 
 

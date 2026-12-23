@@ -616,6 +616,10 @@ button.project__field.active {
     transition: none;
 }
 
+#loader-overlay.no-transition #svg-container {
+    transition: none;
+}
+
 #loader-overlay.closing,
 #loader-overlay.opening {
     pointer-events: auto;
@@ -629,11 +633,16 @@ button.project__field.active {
 /* SVG styling */
 #svg-container {
     opacity: 0;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.45s ease;
 }
 
 #loader-overlay.closing #svg-container {
     opacity: 1;
+}
+
+#loader-overlay.opening #svg-container,
+#loader-overlay.hidden #svg-container {
+    opacity: 0;
 }
 
 .illustration {
