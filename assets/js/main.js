@@ -519,7 +519,45 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-    // Link click → mostra loader
+    const loaderDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
+    let loaderClosingStarted = performance.now();
+    let loaderOpenTimer;
+    let navigating = false;
+
+    const closeLoader = () => {
+        clearTimeout(loaderOpenTimer);
+        loader.classList.remove('hidden', 'opening');
+
+        // Start from the fully open iris even when the page is restored by bfcache.
+        loader.classList.remove('closing');
+        void loader.offsetWidth;
+        loader.classList.add('closing');
+        loaderClosingStarted = performance.now();
+    };
+
+    const openLoader = () => {
+        const remainingCloseTime = Math.max(0, loaderDuration - (performance.now() - loaderClosingStarted));
+
+        loaderOpenTimer = setTimeout(() => {
+            loader.classList.add('opening');
+            loader.classList.remove('closing');
+
+            loaderOpenTimer = setTimeout(() => {
+                loader.classList.add('hidden');
+                loader.classList.remove('opening');
+            }, loaderDuration);
+        }, remainingCloseTime);
+    };
+
+    // On entry, close the current page into the centre; reveal it again once loaded.
+    closeLoader();
+    if (document.readyState === 'complete') {
+        openLoader();
+    } else {
+        window.addEventListener('load', openLoader, { once: true });
+    }
+
+    // Link click → chiude la pagina nel loader
     // (mailto:, tel:, in-page anchors and downloads don't leave the page, so they must not trigger the loader)
     const links = Array.from(document.querySelectorAll('a[href]')).filter(link => {
         const href = link.getAttribute('href');
@@ -531,21 +569,26 @@ document.addEventListener('DOMContentLoaded', function () {
         link.addEventListener('click', function (e) {
             e.preventDefault();
             const href = this.getAttribute('href');
-            loader.classList.add('visible');
+            navigating = true;
+            closeLoader();
             setTimeout(() => {
                 window.location.href = href;
-            }, 1000);
+            }, loaderDuration);
         });
     });
 
-    // All'apertura pagina
-    // sistema il loader bloccato con la freccia indietro del browser
-    window.addEventListener('pageshow', () => {
-        loader.classList.remove('visible');
+    // Sistema il loader quando la pagina viene ripristinata con la freccia indietro.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            navigating = false;
+            openLoader();
+        }
     });
 
     // Fallback contro errori
-    setTimeout(() => loader.classList.remove('visible'), 3000);
+    setTimeout(() => {
+        if (!navigating) openLoader();
+    }, 3000);
 
 
 
