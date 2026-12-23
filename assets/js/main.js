@@ -513,8 +513,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let loaderOpenTimer;
     let navigating = false;
     let arrivingFromLoader = false;
-    const navigationEntry = performance.getEntriesByType('navigation')[0];
-    const isPageReload = navigationEntry && navigationEntry.type === 'reload';
 
     try {
         arrivingFromLoader = sessionStorage.getItem('loader-transitioning') === 'true';
@@ -548,21 +546,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }, remainingCloseTime);
     };
 
-    // A refresh never runs the loader animation.
-    // A navigated page inherits the already-closed loader and only performs the reveal.
-    // A direct visit performs the complete close-and-reveal sequence.
-    if (isPageReload) {
-        loader.classList.add('hidden');
-    } else if (arrivingFromLoader) {
+    // Only an internal navigation runs the loader. Refreshes and direct visits skip it.
+    if (arrivingFromLoader) {
         loader.classList.add('no-transition', 'closing');
         void loader.offsetWidth;
         loader.classList.remove('no-transition');
         loaderClosingStarted = performance.now() - loaderDuration;
     } else {
-        closeLoader();
+        loader.classList.add('hidden');
     }
 
-    if (!isPageReload) {
+    if (arrivingFromLoader) {
         if (document.readyState === 'complete') {
             openLoader();
         } else {
@@ -605,7 +599,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Fallback contro errori
     setTimeout(() => {
-        if (!navigating && !isPageReload) openLoader();
+        if (!navigating && arrivingFromLoader) openLoader();
     }, 3000);
 
 
