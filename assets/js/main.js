@@ -1,16 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // fade-in nero
-    const overlay = document.getElementById("black-overlay");
-    if (overlay) {
-        overlay.style.opacity = "0";
-
-        setTimeout(() => {
-            overlay.remove();
-        }, 2000);
-    }
-
-
     // landing: Fuffi speaks one line at a time, like an in-game dialogue.
     // Clicking (or Enter / Space) finishes the line being typed, then moves on; the choices appear after the last line.
 
@@ -523,6 +512,14 @@ document.addEventListener('DOMContentLoaded', function () {
     let loaderClosingStarted = performance.now();
     let loaderOpenTimer;
     let navigating = false;
+    let arrivingFromLoader = false;
+
+    try {
+        arrivingFromLoader = sessionStorage.getItem('loader-transitioning') === 'true';
+        sessionStorage.removeItem('loader-transitioning');
+    } catch (error) {
+        // The animation still works when storage is unavailable.
+    }
 
     const closeLoader = () => {
         clearTimeout(loaderOpenTimer);
@@ -549,8 +546,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }, remainingCloseTime);
     };
 
-    // On entry, close the current page into the centre; reveal it again once loaded.
-    closeLoader();
+    // A navigated page inherits the already-closed loader and only performs the reveal.
+    // A direct visit performs the complete close-and-reveal sequence.
+    if (arrivingFromLoader) {
+        loader.classList.add('no-transition', 'closing');
+        void loader.offsetWidth;
+        loader.classList.remove('no-transition');
+        loaderClosingStarted = performance.now() - loaderDuration;
+    } else {
+        closeLoader();
+    }
+
     if (document.readyState === 'complete') {
         openLoader();
     } else {
@@ -572,6 +578,11 @@ document.addEventListener('DOMContentLoaded', function () {
             navigating = true;
             closeLoader();
             setTimeout(() => {
+                try {
+                    sessionStorage.setItem('loader-transitioning', 'true');
+                } catch (error) {
+                    // Continue navigation when storage is unavailable.
+                }
                 window.location.href = href;
             }, loaderDuration);
         });
